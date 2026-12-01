@@ -1,0 +1,21 @@
+{
+  "limiar_m3s": 929.9,
+  "periodo_treino": [
+    "1970-08-20",
+    "1999-12-31"
+  ],
+  "periodo_teste": [
+    "2000-01-01",
+    "2019-01-03"
+  ],
+  "dias_treino": 9966,
+  "dias_teste": 5870,
+  "cheias_treino": 36,
+  "cheias_teste": 7,
+  "recall": 0.857,
+  "precisao": 0.024,
+  "pr_auc": 0.121,
+  "brier": 0.0244,
+  "alarmes_falsos_por_ano": 12.7,
+  "cheias_avisadas": 6
+}
