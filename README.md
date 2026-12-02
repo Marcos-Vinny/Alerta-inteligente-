@@ -1,27 +1,54 @@
 # Alerta Inteligente: Previsão de Cheias do Rio Cachoeira (Itabuna-BA)
 
-Grupo Sentinela do Cachoeira. SIS939 Projeto de Inteligência Artificial, integrado com SIS913 Bancos de Dados NoSQL (Segurança e Otimização). Unex Itabuna, 2026.
+Projeto final de Mineração de Dados. Marcos Vinícius Farias Silva (241070792). Ferramenta experimental de estimativa de risco: não substitui a Defesa Civil (199).
 
-Componentes: Diego Ailton Silva Barbosa (241071014), Pedro Henrique Costa (241071196), Alexandre Pereira Muniz (242070491) e Marcos Vinicius Farias Silva (241070792).
+## Entrega de Mineração de Dados: site de risco de cheia
 
-Versão final (Entrega 3, 01/12/2026). Ferramenta experimental de estimativa de risco: não substitui a Defesa Civil (199).
+ Marcos Vinícius Farias Silva (241070792). 
 
-## Site (Mineração de Dados)
+**Origem do trabalho:** este projeto foi desenvolvido originalmente pelo Grupo Sentinela do Cachoeira (Diego Ailton Silva Barbosa, Pedro Henrique Costa, Alexandre Pereira Muniz e Marcos Vinícius Farias Silva) nas disciplinas SIS939 (Projeto de Inteligência Artificial) e SIS913 (Bancos de Dados NoSQL), Unex Itabuna, 2026, e foi entregue na versão final em 01/12/2026. Ele está sendo reaproveitado na disciplina de **Mineração de Dados**, **com autorização da professora**, e a entrega desta disciplina é individual. Para ela foi acrescentada a camada de site (`app.py` e `site_cheia.py`), que usa a parte de mineração de dados do projeto. O restante do repositório (banco MongoDB, bot do Telegram, n8n, geração de alertas com IA) é o sistema completo da outra disciplina e é descrito nas seções abaixo.
 
-**Site no ar:** _(cole aqui o link .streamlit.app depois do deploy)_
+**Site no ar:** https://lakiunjld3ctho6gptyj5w.streamlit.app
 
-O site (`app.py` + `site_cheia.py`) usa **Regressão Logística** sobre dados **reais** da ANA (Hidroweb; chuva em 6 postos e vazão em 2 estações, 1963 a 2019, bem mais de 300 linhas, arquivo `dados/processados/serie_diaria.csv`). O usuário informa chuva dos últimos 3 dias, vazão do rio e do ponto a montante e o mês, e recebe a chance de cheia no dia seguinte (baixo, médio ou alto), com orientações simples. Há uma aba para consultar um dia do passado e uma aba "Como funciona" com técnica, dataset e métricas. As entradas são validadas (limites mínimo e máximo, valores vazios), os dias com dados ausentes são descartados no preparo, o treino usa os anos antes de 2000 e o teste os anos seguintes, e o modelo fica salvo em `modelos/modelo_site.joblib` (se ele for incompatível com o servidor, retreina sozinho em segundos). O site **não usa** MongoDB, Telegram, n8n nem Gemini, por isso roda na hospedagem gratuita.
+### O que o site faz
+O usuário informa o mês, a chuva dos últimos 3 dias, a vazão do rio em Itabuna (Contorno da BR-101) e a vazão em Ferradas (a montante). O site responde com a **chance de a vazão passar de cerca de 930 m³/s no dia seguinte** (cheia de tempo de retorno de 3 anos), classificada em risco baixo, médio ou alto, com uma orientação simples. Há também uma aba para consultar um dia do passado e uma aba "Como funciona" com técnica, dataset e métricas.
 
-Rodar o site no computador:
+### Técnica, dados e métrica
+- **Técnica:** Regressão Logística (scikit-learn), com `class_weight="balanced"` porque as cheias são raras.
+- **Dataset: dados reais** da ANA (Agência Nacional de Águas, sistema Hidroweb): chuva em 6 postos e vazão em 2 estações, de 1963 a 2026, com mais de 23 mil linhas, em `dados/processados/serie_diaria.csv`. Os 15.836 dias completos usados pelo modelo vão de 1970 a 2019. Não são dados simulados.
+- **Preparação:** chuva acumulada de 1, 2 e 3 dias, vazão atual, variação da vazão, média móvel de 7 dias, vazão a montante e mês do ano (seno e cosseno); escala logarítmica e padronização; dias com dados ausentes são descartados.
+- **Treino e teste:** divisão no tempo. Treino de 1970 a 1999 (9.966 dias, 36 de cheia) e teste de 2000 a 2019 (5.870 dias, 7 de cheia).
+- **Métricas no teste (corte de 30 %):** o modelo avisou 6 das 7 cheias (sensibilidade de 86 %); precisão de 2 %, com cerca de 13 alarmes falsos por ano (escolha deliberada: é melhor avisar demais do que deixar de avisar); PR-AUC de 0,12 e erro de Brier de 0,024.
+- **Modelo salvo** em `modelos/modelo_site.joblib` (o site não treina a cada acesso; se o arquivo for incompatível com o servidor, ele retreina sozinho em segundos).
+- **Validação das entradas:** limites mínimo e máximo em todos os campos e aviso para valores vazios ou inválidos.
+- **Limitações:** poucos eventos de cheia no teste (7), o modelo não usa previsão de chuva e a ferramenta não substitui a Defesa Civil (199).
+
+### Arquivos do site
+```
+app.py                          site (Streamlit)
+site_cheia.py                   variáveis, treino, modelo e validação
+notebooks/treino_site.ipynb     notebook de treino do modelo do site
+dados/processados/serie_diaria.csv   dados da ANA
+modelos/modelo_site.joblib      modelo salvo
+requirements.txt                bibliotecas do site (versão leve)
+requirements-completo.txt       bibliotecas do sistema completo (SIS939)
+```
+
+### Como rodar no computador
 ```
 pip install -r requirements.txt
 streamlit run app.py
 ```
-(`requirements.txt` é o leve do site; `requirements-completo.txt` é o do sistema completo descrito abaixo.) Para refazer o modelo do site: `python -c "import site_cheia; print(site_cheia.treinar_e_salvar()[1])"`.
+Abre em http://localhost:8501. Para refazer o modelo: `python -c "import site_cheia; print(site_cheia.treinar_e_salvar()[1])"`.
 
-Publicar: suba o repositório no GitHub (público), entre em share.streamlit.io, **Create app**, escolha o repositório, branch `main` e arquivo `app.py`.
+### Como publicar
+Suba o repositório no GitHub (público), entre em share.streamlit.io, clique em **Create app**, escolha o repositório, o branch `main` e o arquivo `app.py`.
 
-**Uso de IA no site:** o Claude (Anthropic) foi usado para escrever `app.py` e `site_cheia.py` (reaproveitando as variáveis e o alvo de `src/modelo/dados.py`) e este trecho do README. O código foi executado e revisado pelo autor.
+### Uso de IA
+- **Neste trabalho de Mineração de Dados:** o **Claude (Anthropic)** foi usado para escrever a camada do site (`app.py` e `site_cheia.py`, reaproveitando as variáveis e o alvo de `src/modelo/dados.py`), o notebook `treino_site.ipynb`, este trecho do README e o rascunho do relatório. O autor executou, revisou e estudou o código para poder explicá-lo.
+- **No sistema completo (SIS939):** as ferramentas de IA do projeto original estão descritas nas seções abaixo e no `REGISTRO.md`.
+
+---
 
 ## 1. O problema
 
@@ -151,5 +178,3 @@ testes/                 testes automáticos (pytest), com simulador de papéis e
 - Operador e auditor só leem views mascaradas (apelido, IP). Nenhum papel administra usuários, papéis ou a auditoria.
 - A IA escolhe uma consulta pronta, nunca monta filtro com o texto do usuário, e a consulta roda com a credencial de quem perguntou.
 - Moradores e relatos usados no projeto são fictícios. Os únicos dados reais são as séries públicas da ANA.
-#   A l e r t a - i n t e l i g e n t e -  
- 
