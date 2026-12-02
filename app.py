@@ -129,7 +129,7 @@ with aba3:
 (estudo de Farias e Gomes, 2023, UESC).
 
 **Dataset: dados REAIS (não simulados)** da ANA (Agência Nacional de Águas, sistema Hidroweb):
-vazão em 2 estações e chuva em 6 postos da bacia, de 1963 a 2019.
+vazão em 2 estações e chuva em 6 postos da bacia, de 1963 a 2026 (os dias com dados completos usados pelo modelo vão de 1970 a 2019).
 
 **Preparação dos dados:** chuva acumulada de 1, 2 e 3 dias, vazão atual, variação da vazão, média móvel de 7 dias,
 vazão a montante (Ferradas) e mês do ano (em forma cíclica); escala logarítmica e padronização;
